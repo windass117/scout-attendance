@@ -2699,6 +2699,20 @@
       "receiptImage": "data/receipts/1795226008973.jpg",
       "processed": false,
       "processedAt": null
+    },
+    {
+      "id": 1796559441337,
+      "submittedAt": "2026-12-06T12:17:21.337Z",
+      "applicantName": "Lam Siu Lung",
+      "phone": "62717207",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "車費",
+      "amount": 800,
+      "chequePayee": "Lam Siu Lung",
+      "receiptImage": "data/receipts/1796559441337.jpg",
+      "processed": false,
+      "processedAt": null
     }
   ],
   "usefulLinks": [
