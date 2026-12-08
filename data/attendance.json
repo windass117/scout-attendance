@@ -2713,6 +2713,20 @@
       "receiptImage": "data/receipts/1796559441337.jpg",
       "processed": false,
       "processedAt": null
+    },
+    {
+      "id": 1796690914567,
+      "submittedAt": "2026-12-08T00:48:34.567Z",
+      "applicantName": "Lee Wai Fun Windy",
+      "phone": "61780488",
+      "sectionId": "grasshopper",
+      "sectionName": "小童軍",
+      "purpose": "地域快樂傘比賽",
+      "amount": 150,
+      "chequePayee": "Lee Wai Fun Windy",
+      "receiptImage": "data/receipts/1796690914567.jpg",
+      "processed": false,
+      "processedAt": null
     }
   ],
   "usefulLinks": [
