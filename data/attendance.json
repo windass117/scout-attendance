@@ -2861,6 +2861,189 @@
           "level": "低"
         }
       ]
+    },
+    {
+      "id": 1797222027330,
+      "calculatedAt": "2026-12-14T04:20:27.330Z",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "results": [
+        {
+          "name": "林彥回",
+          "attended": 21,
+          "total": 30,
+          "rate": 70,
+          "level": "中"
+        },
+        {
+          "name": "朱樂賢",
+          "attended": 21,
+          "total": 30,
+          "rate": 70,
+          "level": "中"
+        },
+        {
+          "name": "蔡皓然",
+          "attended": 24,
+          "total": 30,
+          "rate": 80,
+          "level": "高"
+        },
+        {
+          "name": "蘇栢賢",
+          "attended": 23,
+          "total": 30,
+          "rate": 76.7,
+          "level": "中"
+        },
+        {
+          "name": "蘇栢朗",
+          "attended": 23,
+          "total": 30,
+          "rate": 76.7,
+          "level": "中"
+        },
+        {
+          "name": "陳柏雋",
+          "attended": 26,
+          "total": 30,
+          "rate": 86.7,
+          "level": "高"
+        },
+        {
+          "name": "何奕朗",
+          "attended": 25,
+          "total": 30,
+          "rate": 83.3,
+          "level": "高"
+        },
+        {
+          "name": "何奕晞",
+          "attended": 28,
+          "total": 30,
+          "rate": 93.3,
+          "level": "高"
+        },
+        {
+          "name": "楊然迪",
+          "attended": 23,
+          "total": 30,
+          "rate": 76.7,
+          "level": "中"
+        },
+        {
+          "name": "連珈穎",
+          "attended": 16,
+          "total": 30,
+          "rate": 53.3,
+          "level": "中"
+        },
+        {
+          "name": "連珈寶",
+          "attended": 16,
+          "total": 30,
+          "rate": 53.3,
+          "level": "中"
+        },
+        {
+          "name": "鍾卓一",
+          "attended": 15,
+          "total": 30,
+          "rate": 50,
+          "level": "中"
+        },
+        {
+          "name": "黃正陽",
+          "attended": 22,
+          "total": 30,
+          "rate": 73.3,
+          "level": "中"
+        },
+        {
+          "name": "黃日齊",
+          "attended": 21,
+          "total": 30,
+          "rate": 70,
+          "level": "中"
+        },
+        {
+          "name": "鄺子臻",
+          "attended": 25,
+          "total": 30,
+          "rate": 83.3,
+          "level": "高"
+        },
+        {
+          "name": "莊海琳",
+          "attended": 22,
+          "total": 30,
+          "rate": 73.3,
+          "level": "中"
+        },
+        {
+          "name": "陳彥希",
+          "attended": 13,
+          "total": 15,
+          "rate": 86.7,
+          "level": "高"
+        },
+        {
+          "name": "黃昱然",
+          "attended": 11,
+          "total": 15,
+          "rate": 73.3,
+          "level": "中"
+        },
+        {
+          "name": "高灝舜",
+          "attended": 10,
+          "total": 15,
+          "rate": 66.7,
+          "level": "中"
+        },
+        {
+          "name": "葉楚航",
+          "attended": 11,
+          "total": 14,
+          "rate": 78.6,
+          "level": "中"
+        },
+        {
+          "name": "潘綽弘",
+          "attended": 11,
+          "total": 13,
+          "rate": 84.6,
+          "level": "高"
+        },
+        {
+          "name": "羅以樂",
+          "attended": 4,
+          "total": 10,
+          "rate": 40,
+          "level": "低"
+        },
+        {
+          "name": "劉光宇",
+          "attended": 4,
+          "total": 10,
+          "rate": 40,
+          "level": "低"
+        },
+        {
+          "name": "吳梓謙",
+          "attended": 0,
+          "total": 24,
+          "rate": 0,
+          "level": "低"
+        },
+        {
+          "name": "袁一藍",
+          "attended": 2,
+          "total": 22,
+          "rate": 9.1,
+          "level": "低"
+        }
+      ]
     }
   ],
   "paymentRequests": [
