@@ -3214,6 +3214,20 @@
       "receiptImage": "data/receipts/1796690914567.jpg",
       "processed": false,
       "processedAt": null
+    },
+    {
+      "id": 1797408770476,
+      "submittedAt": "2026-12-16T08:12:50.477Z",
+      "applicantName": "Sandy Ho",
+      "phone": "46113401",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "購買團章鎖匙扣",
+      "amount": 923.95,
+      "chequePayee": "HO PO SHAN",
+      "receiptImage": "data/receipts/1797408770476.jpg",
+      "processed": false,
+      "processedAt": null
     }
   ],
   "usefulLinks": [
