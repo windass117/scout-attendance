@@ -3227,8 +3227,8 @@
       "amount": 923.95,
       "chequePayee": "HO PO SHAN",
       "receiptImage": "data/receipts/1797408770476.jpg",
-      "processed": false,
-      "processedAt": null
+      "processed": true,
+      "processedAt": "2026-12-17T10:58:38.215Z"
     }
   ],
   "usefulLinks": [
