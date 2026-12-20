@@ -3229,6 +3229,20 @@
       "receiptImage": "data/receipts/1797408770476.jpg",
       "processed": true,
       "processedAt": "2026-12-17T10:58:38.215Z"
+    },
+    {
+      "id": 1797755146826,
+      "submittedAt": "2026-12-20T08:25:46.826Z",
+      "applicantName": "Lai pui yi",
+      "phone": "95567208",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "大食會用品",
+      "amount": 158.9,
+      "chequePayee": "Lai pui yi",
+      "receiptImage": "data/receipts/1797755146826.jpg",
+      "processed": false,
+      "processedAt": null
     }
   ],
   "usefulLinks": [
