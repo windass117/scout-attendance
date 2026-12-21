@@ -3344,5 +3344,14 @@
     "2026-H2": {
       "cub": {}
     }
+  },
+  "membershipFeeRates": {
+    "2027-H1": {
+      "grasshopper": 300,
+      "cub": 300,
+      "scout": 360,
+      "venture": 360,
+      "rover": 360
+    }
   }
 }
