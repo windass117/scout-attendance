@@ -3343,7 +3343,11 @@
   "membershipFees": {
     "2026-H2": {
       "cub": {
-        "林彥回": true
+        "林彥回": true,
+        "朱樂賢": true,
+        "蔡皓然": true,
+        "蘇栢賢": true,
+        "蘇栢朗": true
       }
     }
   },
