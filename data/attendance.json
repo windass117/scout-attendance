@@ -3200,7 +3200,8 @@
       "chequePayee": "Lam Siu Lung",
       "receiptImage": "data/receipts/1796559441337.jpg",
       "processed": false,
-      "processedAt": null
+      "processedAt": null,
+      "updatedAt": "2026-12-21T09:59:20.536Z"
     },
     {
       "id": 1796690914567,
