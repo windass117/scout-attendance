@@ -3295,6 +3295,23 @@
       "rejected": false,
       "rejectedAt": null,
       "rejectedReason": ""
+    },
+    {
+      "id": 1797847681729,
+      "submittedAt": "2026-12-21T10:08:01.729Z",
+      "applicantName": "Lam Siu Lung",
+      "phone": "62717207",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "聖誕聯歡",
+      "amount": 75,
+      "chequePayee": "Lam Siu Lung",
+      "receiptImage": "data/receipts/1797847681729.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
