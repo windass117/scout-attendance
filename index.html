@@ -301,6 +301,66 @@
             <div id="payment-processed-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
           </div>
         </section>
+
+        <section class="mt-6 border-t border-gray-200 pt-6">
+          <button id="payment-rejected-toggle" type="button"
+            class="w-full flex items-center justify-between gap-3 text-left rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 hover:bg-gray-100 transition">
+            <h3 class="text-base font-bold text-gray-800">
+              <i class="fa-solid fa-ban mr-1 text-red-600"></i>已否決紀錄
+              <span id="payment-rejected-count" class="text-sm font-normal text-gray-500 ml-1">(0)</span>
+            </h3>
+            <i id="payment-rejected-chevron" class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
+          </button>
+          <div id="payment-rejected-panel" class="hidden mt-3">
+            <div id="payment-rejected-empty" class="text-sm text-gray-400 py-4 hidden">
+              <i class="fa-solid fa-inbox mr-1"></i>尚無已否決紀錄
+            </div>
+            <div id="payment-rejected-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改申請（金額／收據） -->
+  <div id="payment-edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="payment-edit-backdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-gray-800 mb-1">
+        <i class="fa-solid fa-pen-to-square mr-1 text-emerald-600"></i>修改申請
+      </h3>
+      <p class="text-xs text-gray-500 mb-4">僅限待處理中的申請；請輸入申請時登記的電話以確認身分。</p>
+      <div class="space-y-4">
+        <div>
+          <label for="payment-edit-phone" class="block text-sm font-medium text-gray-700 mb-1">確認電話號碼</label>
+          <input type="tel" id="payment-edit-phone" placeholder="與申請時相同"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+        </div>
+        <div>
+          <label for="payment-edit-amount" class="block text-sm font-medium text-gray-700 mb-1">金額（HKD）</label>
+          <input type="number" id="payment-edit-amount" min="0.01" step="0.01"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+        </div>
+        <div>
+          <label for="payment-edit-receipt" class="block text-sm font-medium text-gray-700 mb-1">更換收據截圖（選填）</label>
+          <input type="file" id="payment-edit-receipt" accept="image/*"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-emerald-700 hover:file:bg-emerald-100" />
+          <div id="payment-edit-receipt-preview" class="mt-3 hidden">
+            <img id="payment-edit-receipt-img" alt="收據預覽" class="max-h-40 rounded-lg border border-gray-200" />
+          </div>
+          <p class="text-xs text-gray-500 mt-1">不上傳新圖片則保留原有收據。</p>
+        </div>
+        <p id="payment-edit-error" class="text-sm text-red-600 hidden"></p>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="payment-edit-cancel" type="button"
+          class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+          取消
+        </button>
+        <button id="payment-edit-save" type="button"
+          class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+          儲存修改
+        </button>
       </div>
     </div>
   </div>
@@ -555,7 +615,26 @@
     const paymentProcessedFilter = document.getElementById("payment-processed-filter");
     const paymentProcessedEmpty = document.getElementById("payment-processed-empty");
     const paymentProcessedList = document.getElementById("payment-processed-list");
+    const paymentRejectedToggle = document.getElementById("payment-rejected-toggle");
+    const paymentRejectedPanel = document.getElementById("payment-rejected-panel");
+    const paymentRejectedChevron = document.getElementById("payment-rejected-chevron");
+    const paymentRejectedCount = document.getElementById("payment-rejected-count");
+    const paymentRejectedEmpty = document.getElementById("payment-rejected-empty");
+    const paymentRejectedList = document.getElementById("payment-rejected-list");
+    const paymentEditModal = document.getElementById("payment-edit-modal");
+    const paymentEditBackdrop = document.getElementById("payment-edit-backdrop");
+    const paymentEditPhone = document.getElementById("payment-edit-phone");
+    const paymentEditAmount = document.getElementById("payment-edit-amount");
+    const paymentEditReceipt = document.getElementById("payment-edit-receipt");
+    const paymentEditReceiptPreview = document.getElementById("payment-edit-receipt-preview");
+    const paymentEditReceiptImg = document.getElementById("payment-edit-receipt-img");
+    const paymentEditError = document.getElementById("payment-edit-error");
+    const paymentEditCancel = document.getElementById("payment-edit-cancel");
+    const paymentEditSave = document.getElementById("payment-edit-save");
     let paymentProcessedPanelOpen = false;
+    let paymentRejectedPanelOpen = false;
+    let editingPaymentId = null;
+    let pendingEditReceiptDataUrl = null;
     const linksBackBtn = document.getElementById("links-back-btn");
     const linkAddBtn = document.getElementById("link-add-btn");
     const linksListEmpty = document.getElementById("links-list-empty");
@@ -1100,16 +1179,34 @@
       return cache.paymentRequests;
     }
 
+    function isPaymentPending(item) {
+      return !item.processed && !item.rejected;
+    }
+
+    function isPaymentAdmin() {
+      return !!getActiveToken();
+    }
+
+    function getPaymentStatusLabel(item) {
+      if (item.rejected) return "已否決";
+      if (item.processed) return "已處理";
+      return "待處理";
+    }
+
     function getPendingPaymentRequests() {
-      return loadPaymentRequests().filter(function (item) { return !item.processed; });
+      return loadPaymentRequests().filter(function (item) { return isPaymentPending(item); });
     }
 
     function getProcessedPaymentRequests(sectionId) {
       return loadPaymentRequests().filter(function (item) {
-        if (!item.processed) return false;
+        if (!item.processed || item.rejected) return false;
         if (sectionId && item.sectionId !== sectionId) return false;
         return true;
       });
+    }
+
+    function getRejectedPaymentRequests() {
+      return loadPaymentRequests().filter(function (item) { return !!item.rejected; });
     }
 
     function populatePaymentProcessedFilter() {
@@ -1127,11 +1224,18 @@
     function buildPaymentCardHtml(item, options) {
       options = options || {};
       const isProcessed = !!options.processed;
+      const isRejected = !!options.rejected;
       const time = new Date(item.submittedAt);
       const timeStr = isNaN(time.getTime()) ? item.submittedAt : time.toLocaleString("zh-Hant");
       const processedTime = item.processedAt ? new Date(item.processedAt) : null;
       const processedStr = processedTime && !isNaN(processedTime.getTime())
         ? processedTime.toLocaleString("zh-Hant") : "";
+      const rejectedTime = item.rejectedAt ? new Date(item.rejectedAt) : null;
+      const rejectedStr = rejectedTime && !isNaN(rejectedTime.getTime())
+        ? rejectedTime.toLocaleString("zh-Hant") : "";
+      const updatedTime = item.updatedAt ? new Date(item.updatedAt) : null;
+      const updatedStr = updatedTime && !isNaN(updatedTime.getTime())
+        ? updatedTime.toLocaleString("zh-Hant") : "";
       const amountStr = Number(item.amount).toFixed(2);
       const phoneDisplay = item.phone ? escapeHtml(item.phone) : "—";
       const waUrl = getWhatsAppUrl(item);
@@ -1150,29 +1254,50 @@
           : "") +
         '<p class="text-xs text-gray-500 mb-2"><i class="fa-solid fa-clock mr-1"></i>提交：' + timeStr + "</p>";
 
+      if (updatedStr) {
+        html += '<p class="text-xs text-blue-700 mb-2"><i class="fa-solid fa-pen mr-1"></i>最後修改：' + updatedStr + "</p>";
+      }
       if (isProcessed && processedStr) {
         html += '<p class="text-xs text-green-700 mb-2"><i class="fa-solid fa-circle-check mr-1"></i>處理：' + processedStr + "</p>";
+      }
+      if (isRejected && rejectedStr) {
+        html += '<p class="text-xs text-red-700 mb-2"><i class="fa-solid fa-ban mr-1"></i>否決：' + rejectedStr + "</p>";
+        if (item.rejectedReason) {
+          html += '<p class="text-xs text-red-600 mb-2">原因：' + escapeHtml(item.rejectedReason) + "</p>";
+        }
       }
 
       if (item.receiptImage) {
         html += '<a href="' + getReceiptDisplayUrl(item.receiptImage) + '" target="_blank" rel="noopener" class="inline-flex items-center text-blue-600 hover:text-blue-800 text-xs font-medium mr-3">' +
           '<i class="fa-solid fa-image mr-1"></i>查看收據</a>';
       }
-      if (waUrl) {
+      if (waUrl && isProcessed) {
         html += '<a href="' + waUrl + '" target="_blank" rel="noopener" class="inline-flex items-center text-green-700 hover:text-green-900 text-xs font-medium mr-3">' +
           '<i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp 通知</a>';
       }
-      if (smsUrl) {
+      if (smsUrl && isProcessed) {
         html += '<a href="' + smsUrl + '" class="inline-flex items-center text-blue-700 hover:text-blue-900 text-xs font-medium">' +
           '<i class="fa-solid fa-comment-sms mr-1"></i>SMS 通知</a>';
       }
 
-      if (!isProcessed) {
-        html += '<label class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200 cursor-pointer">' +
-          '<input type="checkbox" class="payment-processed-cb rounded border-gray-300 text-green-600 focus:ring-green-500" data-id="' + item.id + '" />' +
-          '<span class="font-medium text-gray-700">標記為已處理（並通知申請人）</span></label>';
-      } else {
-        html += '<div class="mt-3 pt-3 border-t border-green-200">' +
+      if (isPaymentPending(item)) {
+        html += '<div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">' +
+          '<button type="button" class="payment-edit-btn text-xs font-medium text-emerald-700 border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition" data-id="' + item.id + '">' +
+            '<i class="fa-solid fa-pen-to-square mr-0.5"></i>修改金額／收據</button>';
+        if (isPaymentAdmin()) {
+          html += '<button type="button" class="payment-reject-btn text-xs font-medium text-red-700 border border-red-300 px-3 py-1.5 rounded-lg hover:bg-red-50 transition" data-id="' + item.id + '">' +
+            '<i class="fa-solid fa-ban mr-0.5"></i>否決</button>';
+        }
+        html += "</div>";
+        if (isPaymentAdmin()) {
+          html += '<label class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200 cursor-pointer">' +
+            '<input type="checkbox" class="payment-processed-cb rounded border-gray-300 text-green-600 focus:ring-green-500" data-id="' + item.id + '" />' +
+            '<span class="font-medium text-gray-700">標記為已處理（並通知申請人）</span></label>';
+        } else {
+          html += '<p class="text-xs text-gray-500 mt-3 pt-3 border-t border-gray-200"><i class="fa-solid fa-lock mr-1"></i>批准／否決需管理員權限（GitHub Token）</p>';
+        }
+      } else if (isProcessed || isRejected) {
+        html += '<div class="mt-3 pt-3 border-t border-gray-200">' +
           '<button type="button" class="payment-delete-btn text-xs text-red-600 hover:text-red-800 px-2 py-1 rounded hover:bg-red-50 transition" data-id="' + item.id + '">' +
             '<i class="fa-solid fa-trash-can mr-0.5"></i>刪除紀錄</button></div>';
       }
@@ -1197,6 +1322,31 @@
       });
 
       bindProcessedPaymentListEvents();
+      renderRejectedPaymentList();
+    }
+
+    function renderRejectedPaymentList() {
+      const requests = getRejectedPaymentRequests().slice().reverse();
+      const totalRejected = requests.length;
+
+      paymentRejectedCount.textContent = "(" + totalRejected + ")";
+      paymentRejectedList.innerHTML = "";
+      paymentRejectedEmpty.classList.toggle("hidden", requests.length > 0);
+
+      requests.forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-red-200 bg-red-50/40 p-4 text-sm";
+        card.innerHTML = buildPaymentCardHtml(item, { rejected: true });
+        paymentRejectedList.appendChild(card);
+      });
+
+      bindRejectedPaymentListEvents();
+    }
+
+    function setPaymentRejectedPanelOpen(open) {
+      paymentRejectedPanelOpen = open;
+      paymentRejectedPanel.classList.toggle("hidden", !open);
+      paymentRejectedChevron.classList.toggle("rotate-180", open);
     }
 
     function setPaymentProcessedPanelOpen(open) {
@@ -1261,6 +1411,26 @@
       const amountStr = Number(item.amount).toFixed(2);
       return "您好 " + item.applicantName + "，您提交的款項申請（" + item.sectionName +
         "｜" + item.purpose + "｜HK$" + amountStr + "）已處理完成。如有疑問請聯絡旅部。";
+    }
+
+    function buildPaymentRejectMessage(item) {
+      const amountStr = Number(item.amount).toFixed(2);
+      let msg = "您好 " + item.applicantName + "，您提交的款項申請（" + item.sectionName +
+        "｜" + item.purpose + "｜HK$" + amountStr + "）未能通過，已被否決。";
+      if (item.rejectedReason) msg += "原因：" + item.rejectedReason + "。";
+      msg += "如有疑問請聯絡旅部。";
+      return msg;
+    }
+
+    function getWhatsAppRejectUrl(item) {
+      const phone = normalizePhone(item.phone);
+      if (!phone) return "";
+      return "https://wa.me/" + phone + "?text=" + encodeURIComponent(buildPaymentRejectMessage(item));
+    }
+
+    function openPaymentRejectNotify(item) {
+      const waUrl = getWhatsAppRejectUrl(item);
+      if (waUrl) window.open(waUrl, "_blank", "noopener");
     }
 
     function getWhatsAppUrl(item) {
@@ -1428,7 +1598,8 @@
         const processed = item.processedAt ? new Date(item.processedAt) : null;
         const processedStr = processed && !isNaN(processed.getTime()) ? processed.toLocaleString("zh-Hant", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
         const bg = idx % 2 === 1 ? "background:#f9fafb;" : "";
-        const statusColor = item.processed ? "#166534" : "#b45309";
+        const statusLabel = getPaymentStatusLabel(item);
+        const statusColor = item.rejected ? "#b91c1c" : item.processed ? "#166534" : "#b45309";
         bodyRows +=
           "<tr style=\"" + bg + "\">" +
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;white-space:nowrap;\">" + escapeHtml(submittedStr) + "</td>" +
@@ -1438,7 +1609,7 @@
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;\">" + escapeHtml(item.purpose || "") + "</td>" +
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;text-align:right;white-space:nowrap;\">" + Number(item.amount || 0).toFixed(2) + "</td>" +
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;\">" + escapeHtml(item.chequePayee || "") + "</td>" +
-          "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;text-align:center;color:" + statusColor + ";\">" + (item.processed ? "已處理" : "待處理") + "</td>" +
+          "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;text-align:center;color:" + statusColor + ";\">" + statusLabel + "</td>" +
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;white-space:nowrap;\">" + escapeHtml(processedStr) + "</td>" +
           "<td style=\"padding:" + pad + ";border:1px solid #d1d5db;text-align:center;\">" + (item.receiptImage ? "有" : "無") + "</td>" +
           "</tr>";
@@ -1476,9 +1647,14 @@
     }
 
     async function handlePaymentProcessed(id, checkbox) {
+      if (!isPaymentAdmin()) {
+        checkbox.checked = false;
+        alert("需要管理員 GitHub Token 才能批准申請。");
+        return;
+      }
       const item = cache.paymentRequests.find(function (r) { return r.id === id; });
-      if (!item || item.processed) {
-        checkbox.checked = !!item && item.processed;
+      if (!item || !isPaymentPending(item)) {
+        checkbox.checked = false;
         return;
       }
 
@@ -1587,6 +1763,121 @@
       paymentReceiptImg.src = "";
     }
 
+    function closePaymentEditModal() {
+      editingPaymentId = null;
+      pendingEditReceiptDataUrl = null;
+      paymentEditModal.classList.add("hidden");
+      paymentEditPhone.value = "";
+      paymentEditAmount.value = "";
+      paymentEditReceipt.value = "";
+      paymentEditReceiptPreview.classList.add("hidden");
+      paymentEditReceiptImg.src = "";
+      paymentEditError.classList.add("hidden");
+      paymentEditError.textContent = "";
+    }
+
+    function openPaymentEditModal(id) {
+      const item = cache.paymentRequests.find(function (r) { return r.id === id; });
+      if (!item || !isPaymentPending(item)) {
+        showPaymentError("此申請已無法修改（可能已處理或已否決）。");
+        return;
+      }
+      editingPaymentId = id;
+      paymentEditPhone.value = "";
+      paymentEditAmount.value = Number(item.amount || 0).toFixed(2);
+      paymentEditReceipt.value = "";
+      pendingEditReceiptDataUrl = null;
+      paymentEditReceiptPreview.classList.add("hidden");
+      paymentEditReceiptImg.src = item.receiptImage || "";
+      if (item.receiptImage) {
+        paymentEditReceiptPreview.classList.remove("hidden");
+      }
+      paymentEditError.classList.add("hidden");
+      paymentEditModal.classList.remove("hidden");
+      paymentEditPhone.focus();
+    }
+
+    async function savePaymentEdit() {
+      if (!editingPaymentId) return;
+      const item = cache.paymentRequests.find(function (r) { return r.id === editingPaymentId; });
+      if (!item || !isPaymentPending(item)) {
+        paymentEditError.textContent = "此申請已無法修改。";
+        paymentEditError.classList.remove("hidden");
+        return;
+      }
+
+      const phoneInput = paymentEditPhone.value.trim();
+      if (!phoneInput) {
+        paymentEditError.textContent = "請輸入申請時登記的電話號碼。";
+        paymentEditError.classList.remove("hidden");
+        return;
+      }
+      if (normalizePhone(phoneInput) !== normalizePhone(item.phone)) {
+        paymentEditError.textContent = "電話號碼與此申請紀錄不符，無法修改。";
+        paymentEditError.classList.remove("hidden");
+        return;
+      }
+
+      const amount = parseFloat(paymentEditAmount.value);
+      if (!amount || amount <= 0) {
+        paymentEditError.textContent = "請輸入有效金額。";
+        paymentEditError.classList.remove("hidden");
+        return;
+      }
+
+      const updates = {
+        amount: amount,
+        updatedAt: new Date().toISOString(),
+      };
+      if (pendingEditReceiptDataUrl) updates.receiptImage = pendingEditReceiptDataUrl;
+
+      paymentEditSave.disabled = true;
+      try {
+        await updatePaymentRequest(editingPaymentId, updates);
+        closePaymentEditModal();
+        renderPaymentList();
+        setSyncStatus("已更新申請內容", "success");
+      } catch (err) {
+        paymentEditError.textContent = err.message;
+        paymentEditError.classList.remove("hidden");
+      } finally {
+        paymentEditSave.disabled = false;
+      }
+    }
+
+    async function handlePaymentReject(id) {
+      if (!isPaymentAdmin()) {
+        alert("需要管理員 GitHub Token 才能否決申請。");
+        return;
+      }
+      const item = cache.paymentRequests.find(function (r) { return r.id === id; });
+      if (!item || !isPaymentPending(item)) return;
+
+      const amountStr = Number(item.amount).toFixed(2);
+      if (!confirm("確定要否決「" + item.applicantName + "」的申請（$" + amountStr + "）嗎？")) return;
+
+      const reason = prompt("否決原因（選填，會顯示於紀錄並可透過 WhatsApp 通知申請人）：", "") || "";
+
+      try {
+        await updatePaymentRequest(id, {
+          rejected: true,
+          rejectedAt: new Date().toISOString(),
+          rejectedReason: reason.trim(),
+          processed: false,
+          processedAt: null,
+        });
+        if (item.phone && isValidPhone(item.phone)) {
+          const updated = cache.paymentRequests.find(function (r) { return r.id === id; });
+          if (updated) openPaymentRejectNotify(updated);
+        }
+        renderPaymentList();
+        setPaymentRejectedPanelOpen(true);
+        setSyncStatus("申請已否決", "success");
+      } catch (err) {
+        showPaymentError(err.message);
+      }
+    }
+
     function renderPaymentList() {
       const requests = getPendingPaymentRequests().slice().reverse();
       paymentList.innerHTML = "";
@@ -1631,10 +1922,28 @@
           handlePaymentProcessed(Number(cb.dataset.id), cb);
         });
       });
+      paymentList.querySelectorAll(".payment-edit-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openPaymentEditModal(Number(btn.dataset.id));
+        });
+      });
+      paymentList.querySelectorAll(".payment-reject-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handlePaymentReject(Number(btn.dataset.id));
+        });
+      });
     }
 
     function bindProcessedPaymentListEvents() {
       paymentProcessedList.querySelectorAll(".payment-delete-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handlePaymentDelete(Number(btn.dataset.id));
+        });
+      });
+    }
+
+    function bindRejectedPaymentListEvents() {
+      paymentRejectedList.querySelectorAll(".payment-delete-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           handlePaymentDelete(Number(btn.dataset.id));
         });
@@ -1652,6 +1961,8 @@
       populatePaymentSectionSelect();
       populatePaymentProcessedFilter();
       setPaymentProcessedPanelOpen(false);
+      setPaymentRejectedPanelOpen(false);
+      closePaymentEditModal();
       homeView.classList.add("hidden");
       detailView.classList.add("hidden");
       linksView.classList.add("hidden");
@@ -2510,6 +2821,30 @@
       setPaymentProcessedPanelOpen(!paymentProcessedPanelOpen);
     });
     paymentProcessedFilter.addEventListener("change", renderProcessedPaymentList);
+    paymentRejectedToggle.addEventListener("click", function () {
+      setPaymentRejectedPanelOpen(!paymentRejectedPanelOpen);
+    });
+    paymentEditCancel.addEventListener("click", closePaymentEditModal);
+    paymentEditBackdrop.addEventListener("click", closePaymentEditModal);
+    paymentEditSave.addEventListener("click", savePaymentEdit);
+    paymentEditReceipt.addEventListener("change", async function () {
+      paymentEditError.classList.add("hidden");
+      const file = paymentEditReceipt.files[0];
+      if (!file) {
+        pendingEditReceiptDataUrl = null;
+        return;
+      }
+      try {
+        pendingEditReceiptDataUrl = await readReceiptFile(file);
+        paymentEditReceiptImg.src = pendingEditReceiptDataUrl;
+        paymentEditReceiptPreview.classList.remove("hidden");
+      } catch (err) {
+        pendingEditReceiptDataUrl = null;
+        paymentEditReceipt.value = "";
+        paymentEditError.textContent = err.message;
+        paymentEditError.classList.remove("hidden");
+      }
+    });
 
     linksBackBtn.addEventListener("click", closeLinksView);
 
@@ -2621,6 +2956,9 @@
           receiptImage: pendingReceiptDataUrl,
           processed: false,
           processedAt: null,
+          rejected: false,
+          rejectedAt: null,
+          rejectedReason: "",
         });
         resetPaymentForm();
         renderPaymentList();
