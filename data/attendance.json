@@ -3244,6 +3244,23 @@
       "receiptImage": "data/receipts/1797755146826.jpg",
       "processed": false,
       "processedAt": null
+    },
+    {
+      "id": 1797847229094,
+      "submittedAt": "2026-12-21T10:00:29.094Z",
+      "applicantName": "Lam Siu Lung",
+      "phone": "62717207",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "行山旅遊巴費用",
+      "amount": 1400,
+      "chequePayee": "Lam Siu Lung",
+      "receiptImage": "data/receipts/1797847229094.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
