@@ -421,14 +421,23 @@
           </div>
         </div>
 
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 mb-6 text-sm text-amber-900">
-          <p class="font-medium mb-1"><i class="fa-solid fa-circle-info mr-1"></i>會費標準（每半年）</p>
-          <p>小童軍、幼童軍：<span class="font-semibold">$240</span>　|　童軍、深資童軍、樂行童軍：<span class="font-semibold">$300</span></p>
-          <p class="text-xs text-amber-800 mt-1">成員名單自動取自各支部點名表；請先在支部新增成員。</p>
+        <div id="fees-rates-banner" class="rounded-xl border border-amber-200 bg-amber-50 p-4 mb-4 text-sm text-amber-900"></div>
+
+        <div id="fees-admin-panel" class="hidden rounded-xl border border-violet-200 bg-violet-50 p-4 mb-4">
+          <p class="text-sm font-bold text-violet-900 mb-3">
+            <i class="fa-solid fa-shield-halved mr-1"></i>管理員：設定本期會費金額
+          </p>
+          <p class="text-xs text-violet-700 mb-3">僅套用於目前選擇的半年期；留空則使用預設金額。</p>
+          <div id="fees-admin-inputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3"></div>
+          <button id="fees-admin-save" type="button"
+            class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i>儲存金額設定
+          </button>
+          <p id="fees-admin-msg" class="text-xs text-violet-800 mt-2 hidden"></p>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="fees-period-prev" type="button"
               class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition"
               title="上一期">
@@ -442,6 +451,14 @@
               class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition"
               title="下一期">
               <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button id="fees-period-2027h1" type="button"
+              class="rounded-lg border border-amber-400 bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-200 transition">
+              2027 上半年
+            </button>
+            <button id="fees-period-current" type="button"
+              class="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 transition">
+              當期
             </button>
           </div>
           <div id="fees-summary" class="text-sm text-gray-600 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2"></div>
@@ -547,6 +564,8 @@
       rover: 300,
     };
 
+    const FEE_PERIOD_2027_H1 = "2027-H1";
+
     let currentSectionId = null;
     let isPaymentView = false;
     let isLinksView = false;
@@ -555,7 +574,7 @@
     let githubSha = null;
     let isSyncing = false;
     let dataLoaded = false;
-    let cache = { attendance: {}, history: [], paymentRequests: [], usefulLinks: [], membershipFees: {} };
+    let cache = { attendance: {}, history: [], paymentRequests: [], usefulLinks: [], membershipFees: {}, membershipFeeRates: {} };
     let pendingReceiptDataUrl = null;
 
     const toolbarRepo = document.getElementById("toolbar-repo");
@@ -657,6 +676,13 @@
     const feesError = document.getElementById("fees-error");
     const feesErrorText = document.getElementById("fees-error-text");
     const feesSections = document.getElementById("fees-sections");
+    const feesRatesBanner = document.getElementById("fees-rates-banner");
+    const feesAdminPanel = document.getElementById("fees-admin-panel");
+    const feesAdminInputs = document.getElementById("fees-admin-inputs");
+    const feesAdminSave = document.getElementById("fees-admin-save");
+    const feesAdminMsg = document.getElementById("fees-admin-msg");
+    const feesPeriod2027H1 = document.getElementById("fees-period-2027h1");
+    const feesPeriodCurrent = document.getElementById("fees-period-current");
     const withdrawMemberBtn = document.getElementById("withdraw-member-btn");
     const withdrawModal = document.getElementById("withdraw-modal");
     const withdrawModalBackdrop = document.getElementById("withdraw-modal-backdrop");
@@ -744,7 +770,7 @@
     }
 
     function emptyCache() {
-      return { attendance: {}, history: [], paymentRequests: [], usefulLinks: [], membershipFees: {} };
+      return { attendance: {}, history: [], paymentRequests: [], usefulLinks: [], membershipFees: {}, membershipFeeRates: {} };
     }
 
     function applyParsedData(parsed) {
@@ -754,6 +780,7 @@
         paymentRequests: Array.isArray(parsed.paymentRequests) ? parsed.paymentRequests : [],
         usefulLinks: Array.isArray(parsed.usefulLinks) ? parsed.usefulLinks : [],
         membershipFees: parsed.membershipFees && typeof parsed.membershipFees === "object" ? parsed.membershipFees : {},
+        membershipFeeRates: parsed.membershipFeeRates && typeof parsed.membershipFeeRates === "object" ? parsed.membershipFeeRates : {},
       };
       dataLoaded = true;
       return cache;
@@ -2014,8 +2041,98 @@
       return !!(fees[periodKey] && fees[periodKey][sectionId] && fees[periodKey][sectionId][memberName]);
     }
 
-    function getSectionFeeAmount(sectionId) {
+    function loadMembershipFeeRates() {
+      if (!cache.membershipFeeRates || typeof cache.membershipFeeRates !== "object") {
+        cache.membershipFeeRates = {};
+      }
+      return cache.membershipFeeRates;
+    }
+
+    function getDefaultSectionFeeAmount(sectionId) {
       return MEMBERSHIP_FEE_AMOUNTS[sectionId] || 0;
+    }
+
+    function getSectionFeeAmount(sectionId, periodKey) {
+      const period = periodKey || currentFeePeriod || getCurrentHalfYearPeriod();
+      const rates = loadMembershipFeeRates();
+      if (rates[period] && rates[period][sectionId] != null && rates[period][sectionId] !== "") {
+        return Number(rates[period][sectionId]) || 0;
+      }
+      if (rates._default && rates._default[sectionId] != null) {
+        return Number(rates._default[sectionId]) || 0;
+      }
+      return getDefaultSectionFeeAmount(sectionId);
+    }
+
+    function isModernFeePeriod(periodKey) {
+      return periodKey === FEE_PERIOD_2027_H1;
+    }
+
+    function buildFeeRatesSummaryHtml(periodKey) {
+      const parts = [];
+      SECTIONS.forEach(function (section) {
+        parts.push(section.name + " <span class=\"font-semibold\">$" + getSectionFeeAmount(section.id, periodKey) + "</span>");
+      });
+      return parts.join("　|　");
+    }
+
+    function renderFeesAdminPanel() {
+      if (!isPaymentAdmin()) {
+        feesAdminPanel.classList.add("hidden");
+        return;
+      }
+      feesAdminPanel.classList.remove("hidden");
+      feesAdminInputs.innerHTML = "";
+      SECTIONS.forEach(function (section) {
+        const wrap = document.createElement("div");
+        wrap.className = "rounded-lg border border-violet-200 bg-white px-3 py-2";
+        wrap.innerHTML =
+          '<label class="block text-xs text-gray-500 mb-1">' + section.name + "（HKD／半年）</label>" +
+          '<input type="number" min="0" step="1" class="fee-admin-input w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" ' +
+          'data-section-id="' + section.id + '" value="' + getSectionFeeAmount(section.id, currentFeePeriod) + '" />';
+        feesAdminInputs.appendChild(wrap);
+      });
+      feesAdminMsg.classList.add("hidden");
+    }
+
+    async function saveFeesAdminRates() {
+      if (!isPaymentAdmin()) {
+        alert("需要管理員 GitHub Token 才能修改會費金額。");
+        return;
+      }
+      if (!currentFeePeriod) return;
+      const rates = loadMembershipFeeRates();
+      if (!rates[currentFeePeriod]) rates[currentFeePeriod] = {};
+      let invalid = false;
+      feesAdminInputs.querySelectorAll(".fee-admin-input").forEach(function (input) {
+        const sectionId = input.dataset.sectionId;
+        const val = parseFloat(input.value);
+        if (!sectionId || isNaN(val) || val < 0) {
+          invalid = true;
+          return;
+        }
+        rates[currentFeePeriod][sectionId] = val;
+      });
+      if (invalid) {
+        feesAdminMsg.textContent = "請輸入有效的金額（0 或以上）。";
+        feesAdminMsg.classList.remove("hidden");
+        return;
+      }
+      cache.membershipFeeRates = rates;
+      feesAdminSave.disabled = true;
+      try {
+        await persistAll("更新會費金額設定");
+        feesAdminMsg.textContent = "已儲存「" + formatFeePeriodLabel(currentFeePeriod) + "」的會費金額。";
+        feesAdminMsg.classList.remove("hidden");
+        renderFeesView();
+        renderHome();
+        setSyncStatus("已更新會費金額", "success");
+      } catch (err) {
+        feesAdminMsg.textContent = err.message;
+        feesAdminMsg.classList.remove("hidden");
+      } finally {
+        feesAdminSave.disabled = false;
+      }
     }
 
     function countFeesSummary(periodKey) {
@@ -2026,7 +2143,7 @@
       SECTIONS.forEach(function (section) {
         const sec = data[section.id] || { members: [], dates: [], attendance: {} };
         const members = getActiveMembers(sec);
-        const amount = getSectionFeeAmount(section.id);
+        const amount = getSectionFeeAmount(section.id, periodKey);
         members.forEach(function (member) {
           totalMembers += 1;
           if (getMemberFeePaid(periodKey, section.id, member)) {
@@ -2058,23 +2175,18 @@
       feesError.classList.add("hidden");
     }
 
-    function renderFeesView() {
-      if (!currentFeePeriod) currentFeePeriod = getCurrentHalfYearPeriod();
-      feesPeriodLabel.textContent = formatFeePeriodLabel(currentFeePeriod);
-      feesPeriodKey.textContent = currentFeePeriod;
+    function bindFeeToggleButtons(root) {
+      (root || feesSections).querySelectorAll(".fee-toggle-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handleFeeToggle(btn);
+        });
+      });
+    }
 
-      const summary = countFeesSummary(currentFeePeriod);
-      feesSummary.innerHTML =
-        '<i class="fa-solid fa-chart-pie mr-1 text-amber-600"></i>' +
-        '已繳 <span class="font-semibold text-gray-800">' + summary.paidCount + "</span> / " + summary.totalMembers + " 人" +
-        '　|　已收 <span class="font-semibold text-emerald-700">$' + summary.collected.toLocaleString() + "</span>";
-
-      const data = loadData();
-      feesSections.innerHTML = "";
-
+    function renderFeesViewClassic(data) {
       SECTIONS.forEach(function (section) {
         const sec = data[section.id] || { members: [], dates: [], attendance: {} };
-        const amount = getSectionFeeAmount(section.id);
+        const amount = getSectionFeeAmount(section.id, currentFeePeriod);
         const members = getActiveMembers(sec).slice();
         let sectionPaid = 0;
 
@@ -2125,12 +2237,86 @@
 
         feesSections.appendChild(card);
       });
+    }
 
-      feesSections.querySelectorAll(".fee-toggle-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          handleFeeToggle(btn);
+    function renderFeesViewModern(data) {
+      feesSections.className = "grid grid-cols-1 lg:grid-cols-2 gap-4";
+      SECTIONS.forEach(function (section) {
+        const sec = data[section.id] || { members: [], dates: [], attendance: {} };
+        const amount = getSectionFeeAmount(section.id, currentFeePeriod);
+        const members = getActiveMembers(sec).slice();
+        let sectionPaid = 0;
+        members.forEach(function (member) {
+          if (getMemberFeePaid(currentFeePeriod, section.id, member)) sectionPaid += 1;
         });
+        const pct = members.length > 0 ? Math.round((sectionPaid / members.length) * 100) : 0;
+
+        let chipsHtml = "";
+        if (members.length === 0) {
+          chipsHtml = '<p class="text-sm text-amber-800/70 py-4 text-center"><i class="fa-solid fa-user-slash mr-1"></i>尚無在團成員</p>';
+        } else {
+          chipsHtml = '<div class="flex flex-wrap gap-2">';
+          members.forEach(function (member) {
+            const paid = getMemberFeePaid(currentFeePeriod, section.id, member);
+            const chipClass = paid
+              ? "bg-emerald-500 text-white border-emerald-600 shadow-sm"
+              : "bg-white/80 text-gray-700 border-amber-200 hover:border-amber-400";
+            const icon = paid ? '<i class="fa-solid fa-check mr-1"></i>' : "";
+            chipsHtml +=
+              '<button type="button" class="fee-toggle-btn inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition ' + chipClass + '" ' +
+              'data-section-id="' + section.id + '" data-member="' + encodeURIComponent(member) + '" data-paid="' + (paid ? "1" : "0") + '">' +
+              icon + escapeHtml(member) + "</button>";
+          });
+          chipsHtml += "</div>";
+        }
+
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border-2 border-amber-300/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 shadow-md overflow-hidden";
+        card.innerHTML =
+          '<div class="px-4 py-4 border-b border-amber-200/80 flex items-start justify-between gap-3">' +
+          '<div class="flex items-center gap-3">' +
+          '<span class="flex items-center justify-center w-11 h-11 rounded-2xl ' + section.color + ' text-white shadow">' +
+          '<i class="fa-solid ' + section.icon + ' text-lg"></i></span>' +
+          '<div><p class="text-lg font-bold text-gray-900">' + section.name + '</p>' +
+          '<p class="text-sm text-amber-900/80"><span class="font-semibold">$' + amount + '</span>／半年 · 2027 上半年</p></div></div>' +
+          '<div class="text-right shrink-0">' +
+          '<p class="text-2xl font-black text-emerald-700 leading-none">' + pct + '%</p>' +
+          '<p class="text-xs text-gray-600 mt-1">已繳 ' + sectionPaid + "/" + members.length + "</p></div></div>" +
+          '<div class="h-2 bg-amber-100"><div class="h-full bg-emerald-500 transition-all" style="width:' + pct + '%"></div></div>' +
+          '<div class="p-4">' + chipsHtml + "</div>";
+
+        feesSections.appendChild(card);
       });
+    }
+
+    function renderFeesView() {
+      if (!currentFeePeriod) currentFeePeriod = getCurrentHalfYearPeriod();
+      feesPeriodLabel.textContent = formatFeePeriodLabel(currentFeePeriod);
+      feesPeriodKey.textContent = currentFeePeriod;
+
+      const modern = isModernFeePeriod(currentFeePeriod);
+      feesRatesBanner.innerHTML =
+        '<p class="font-medium mb-1"><i class="fa-solid fa-circle-info mr-1"></i>會費標準（' + formatFeePeriodLabel(currentFeePeriod) + "）</p>" +
+        "<p>" + buildFeeRatesSummaryHtml(currentFeePeriod) + "</p>" +
+        '<p class="text-xs text-amber-800 mt-1">成員名單取自各支部在團成員；點擊成員可切換繳費狀態。</p>' +
+        (modern ? '<p class="text-xs font-semibold text-amber-900 mt-2"><i class="fa-solid fa-sparkles mr-1"></i>此期使用新版面顯示</p>' : "");
+
+      renderFeesAdminPanel();
+
+      const summary = countFeesSummary(currentFeePeriod);
+      feesSummary.innerHTML =
+        '<i class="fa-solid fa-chart-pie mr-1 text-amber-600"></i>' +
+        '已繳 <span class="font-semibold text-gray-800">' + summary.paidCount + "</span> / " + summary.totalMembers + " 人" +
+        '　|　已收 <span class="font-semibold text-emerald-700">$' + summary.collected.toLocaleString() + "</span>";
+
+      const data = loadData();
+      feesSections.innerHTML = "";
+      feesSections.className = modern ? "" : "space-y-4";
+
+      if (modern) renderFeesViewModern(data);
+      else renderFeesViewClassic(data);
+
+      bindFeeToggleButtons(feesSections);
     }
 
     async function handleFeeToggle(btn) {
@@ -2151,12 +2337,12 @@
       }
     }
 
-    function openFeesView() {
+    function openFeesViewForPeriod(periodKey) {
       isFeesView = true;
       isPaymentView = false;
       isLinksView = false;
       currentSectionId = null;
-      currentFeePeriod = getCurrentHalfYearPeriod();
+      currentFeePeriod = periodKey;
       hideFeesError();
       homeView.classList.add("hidden");
       detailView.classList.add("hidden");
@@ -2164,6 +2350,10 @@
       linksView.classList.add("hidden");
       feesView.classList.remove("hidden");
       renderFeesView();
+    }
+
+    function openFeesView() {
+      openFeesViewForPeriod(getCurrentHalfYearPeriod());
     }
 
     function closeFeesView() {
@@ -2381,8 +2571,11 @@
 
       const pendingCount = getPendingPaymentRequests().length;
       const totalCount = loadPaymentRequests().length;
-      const feeSummary = countFeesSummary(getCurrentHalfYearPeriod());
-      const currentPeriodLabel = formatFeePeriodLabel(getCurrentHalfYearPeriod());
+      const currentPeriod = getCurrentHalfYearPeriod();
+      const feeSummary = countFeesSummary(currentPeriod);
+      const currentPeriodLabel = formatFeePeriodLabel(currentPeriod);
+      const fee2027Summary = countFeesSummary(FEE_PERIOD_2027_H1);
+      const fee2027Label = formatFeePeriodLabel(FEE_PERIOD_2027_H1);
 
       const paymentCard = document.createElement("button");
       paymentCard.type = "button";
@@ -2407,9 +2600,10 @@
           '<span class="flex items-center justify-center w-9 h-9 rounded-full bg-amber-500 text-white">' +
             '<i class="fa-solid fa-coins"></i></span>' +
           '<h3 class="text-lg sm:text-xl font-bold text-gray-800">會費</h3></div>' +
-        '<p class="text-sm text-gray-500"><i class="fa-solid fa-calendar-check mr-1 text-gray-400"></i>' + currentPeriodLabel + " 會費登記</p>" +
-        '<p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-user-check mr-1 text-gray-400"></i>已繳：<span class="font-semibold text-gray-700">' + feeSummary.paidCount + "</span> / " + feeSummary.totalMembers + " 人</p>" +
-        '<p class="mt-4 text-sm font-medium text-amber-600 group-hover:text-amber-700"><i class="fa-solid fa-arrow-right mr-1"></i>進入會費表</p>';
+        '<p class="text-sm text-gray-500"><i class="fa-solid fa-calendar-check mr-1 text-gray-400"></i>' + currentPeriodLabel + "：<span class=\"font-semibold text-gray-700\">" + feeSummary.paidCount + "</span> / " + feeSummary.totalMembers + " 人已繳</p>" +
+        '<p class="text-sm text-amber-800 mt-1"><i class="fa-solid fa-star mr-1 text-amber-500"></i>' + fee2027Label + "（新版面）：<span class=\"font-semibold\">" + fee2027Summary.paidCount + "</span> / " + fee2027Summary.totalMembers + " 人已繳</p>" +
+        '<p class="text-xs text-gray-400 mt-2">進入後可按「2027 上半年」使用新版面</p>' +
+        '<p class="mt-2 text-sm font-medium text-amber-600 group-hover:text-amber-700"><i class="fa-solid fa-arrow-right mr-1"></i>進入會費表</p>';
       feesCard.addEventListener("click", openFeesView);
       homeExtraGrid.appendChild(feesCard);
       } catch (err) {
@@ -2816,6 +3010,13 @@
       currentFeePeriod = shiftFeePeriod(currentFeePeriod || getCurrentHalfYearPeriod(), 1);
       renderFeesView();
     });
+    feesPeriod2027H1.addEventListener("click", function () {
+      openFeesViewForPeriod(FEE_PERIOD_2027_H1);
+    });
+    feesPeriodCurrent.addEventListener("click", function () {
+      openFeesViewForPeriod(getCurrentHalfYearPeriod());
+    });
+    feesAdminSave.addEventListener("click", saveFeesAdminRates);
     paymentExportBtn.addEventListener("click", exportPaymentRequestsToPdf);
     paymentProcessedToggle.addEventListener("click", function () {
       setPaymentProcessedPanelOpen(!paymentProcessedPanelOpen);
