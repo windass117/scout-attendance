@@ -3342,7 +3342,9 @@
   ],
   "membershipFees": {
     "2026-H2": {
-      "cub": {}
+      "cub": {
+        "林彥回": true
+      }
     }
   },
   "membershipFeeRates": {
