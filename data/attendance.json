@@ -3380,6 +3380,23 @@
       "rejected": false,
       "rejectedAt": null,
       "rejectedReason": ""
+    },
+    {
+      "id": 1797914606885,
+      "submittedAt": "2026-12-22T04:43:26.885Z",
+      "applicantName": "謝梓晞",
+      "phone": "51350077",
+      "sectionId": "grasshopper",
+      "sectionName": "小童軍",
+      "purpose": "聖誕禮物",
+      "amount": 92.56,
+      "chequePayee": "Nil",
+      "receiptImage": "data/receipts/1797914606885.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
