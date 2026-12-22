@@ -3346,6 +3346,23 @@
       "rejected": false,
       "rejectedAt": null,
       "rejectedReason": ""
+    },
+    {
+      "id": 1797911320213,
+      "submittedAt": "2026-12-22T03:48:40.213Z",
+      "applicantName": "Lee Wai Fun Windy",
+      "phone": "61780488",
+      "sectionId": "cub",
+      "sectionName": "幼童軍",
+      "purpose": "比賽物資",
+      "amount": 25,
+      "chequePayee": "Lee Wai Fun Windy",
+      "receiptImage": "data/receipts/1797911320213.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
