@@ -3363,6 +3363,23 @@
       "rejected": false,
       "rejectedAt": null,
       "rejectedReason": ""
+    },
+    {
+      "id": 1797911436613,
+      "submittedAt": "2026-12-22T03:50:36.613Z",
+      "applicantName": "Lee Wai Fun Windy",
+      "phone": "61780488",
+      "sectionId": "troop",
+      "sectionName": "旅部",
+      "purpose": "全旅渡假營營費",
+      "amount": 7560,
+      "chequePayee": "Lee Wai Fun Windy",
+      "receiptImage": "data/receipts/1797911436613.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
