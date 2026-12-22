@@ -3329,6 +3329,23 @@
       "rejected": false,
       "rejectedAt": null,
       "rejectedReason": ""
+    },
+    {
+      "id": 1797910038652,
+      "submittedAt": "2026-12-22T03:27:18.652Z",
+      "applicantName": "Lee Wai Fun Windy",
+      "phone": "61780488",
+      "sectionId": "troop",
+      "sectionName": "旅部",
+      "purpose": "Christmas Party",
+      "amount": 52,
+      "chequePayee": "Lee Wai Fun Windy",
+      "receiptImage": "data/receipts/1797910038652.jpg",
+      "processed": false,
+      "processedAt": null,
+      "rejected": false,
+      "rejectedAt": null,
+      "rejectedReason": ""
     }
   ],
   "usefulLinks": [
